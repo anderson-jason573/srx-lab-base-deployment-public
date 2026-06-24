@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SRX Homelab</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f1117;
+      color: #c2c0b6;
+      font-family: 'Courier New', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      background: #161820;
+      border-bottom: 1px solid #2a2c35;
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      height: 48px;
+      gap: 4px;
+    }
+
+    .nav-brand {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #f0ede4;
+      margin-right: 24px;
+      white-space: nowrap;
+    }
+
+    .nav-tab {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #5f5e5a;
+      padding: 0 16px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      transition: color 0.15s;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover { color: #c2c0b6; }
+    .nav-tab.active { color: #f0ede4; border-bottom: 2px solid #378ADD; }
+    .nav-tab.disabled { color: #3d3d3a; cursor: default; }
+    .nav-tab.disabled:hover { color: #3d3d3a; }
+
+    .page { display: none; flex: 1; padding: 40px 32px; }
+    .page.active { display: flex; flex-direction: column; align-items: center; }
+
+    .page-header { text-align: center; margin-bottom: 32px; }
+
+    .page-header h1 {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #f0ede4;
+      margin-bottom: 6px;
+    }
+
+    .page-header p {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: #5f5e5a;
+      text-transform: uppercase;
+    }
+
+    .diagram-wrap {
+      width: 100%;
+      max-width: 1020px;
+      background: #161820;
+      border: 1px solid #2a2c35;
+      border-radius: 8px;
+      padding: 32px 24px 24px;
+    }
+
+    svg text { font-family: 'Courier New', monospace; }
+
+    .c-amber rect  { fill: #2a2210; stroke: #ba7517; stroke-width: 0.5; }
+    .c-amber text  { fill: #FAC775; }
+    .c-teal rect   { fill: #082820; stroke: #1D9E75; stroke-width: 0.5; }
+    .c-teal text   { fill: #9FE1CB; }
+    .c-green rect  { fill: #0e1f08; stroke: #3B6D11; stroke-width: 0.5; }
+    .c-green text  { fill: #C0DD97; }
+    .c-blue rect   { fill: #06152a; stroke: #185FA5; stroke-width: 0.5; }
+    .c-blue text   { fill: #B5D4F4; }
+    .c-coral rect  { fill: #2a1008; stroke: #993C1D; stroke-width: 0.5; }
+    .c-coral text  { fill: #F5C4B3; }
+    .c-purple rect { fill: #15102a; stroke: #534AB7; stroke-width: 0.5; }
+    .c-purple text { fill: #CECBF6; }
+
+    .node { cursor: pointer; }
+    .node:hover rect { opacity: 0.82; }
+    .th { font-size: 12px; font-weight: 700; }
+    .ts { font-size: 10px; font-weight: 400; fill: #888780; }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: #3d3d3a;
+      text-transform: uppercase;
+      border-top: 1px solid #1e2028;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">SRX Homelab</span>
+  <button class="nav-tab active" onclick="showPage('overview', this)">Lab Network Overview</button>
+</nav>
+
+<div class="page active" id="page-overview">
+  <div class="page-header">
+    <h1>Lab Network Overview</h1>
+  </div>
+  <div class="diagram-wrap">
+    <svg width="100%" viewBox="0 0 840 720" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- vmbr0 rotated sidebar -->
+      <g transform="translate(0, 630) rotate(-90)">
+        <g class="c-blue">
+          <rect x="0" y="0" width="530" height="28" rx="6"/>
+          <text class="th" x="265" y="11" text-anchor="middle" dominant-baseline="central" style="fill:#B5D4F4">vmbr0 — management</text>
+          <text class="ts" x="265" y="23" text-anchor="middle" dominant-baseline="central">172.27.1.0/24 · fxp0 on all SRXs · CSR1: gi1</text>
+        </g>
+      </g>
+
+      <!-- Internet -->
+      <rect x="280" y="16" width="280" height="52" rx="6" style="fill:#1a1a18;stroke:#5F5E5A;stroke-width:0.5"/>
+      <text class="th" x="420" y="32" text-anchor="middle" dominant-baseline="central" style="fill:#D3D1C7">Internet</text>
+      <text class="ts" x="420" y="52" text-anchor="middle" dominant-baseline="central">lo1: 10.100.100.1/32</text>
+
+      <!-- Line Internet to CSR1 -->
+      <line x1="420" y1="68" x2="420" y2="90" stroke="#444441" stroke-width="1"/>
+
+      <!-- CSR1 -->
+      <g class="node c-coral">
+        <rect x="280" y="90" width="280" height="60" rx="6"/>
+        <text class="th" x="420" y="110" text-anchor="middle" dominant-baseline="central" style="fill:#F5C4B3">CSR1</text>
+        <text class="ts" x="420" y="128" text-anchor="middle" dominant-baseline="central">gi1 (mgmt): 172.27.1.53</text>
+      </g>
+
+      <!-- CSR1 interface labels -->
+      <text class="ts" x="120" y="168" text-anchor="middle">gi2 · 10.0.0.1/30</text>
+      <text class="ts" x="320" y="168" text-anchor="middle">gi3 · 10.0.1.1/30</text>
+      <text class="ts" x="520" y="168" text-anchor="middle">gi4 · 10.0.2.1/30</text>
+      <text class="ts" x="720" y="168" text-anchor="middle">gi5 · 10.0.3.1/30</text>
+
+      <!-- Lines CSR1 to sw1 -->
+      <line x1="300" y1="150" x2="120" y2="186" stroke="#444441" stroke-width="1"/>
+      <line x1="370" y1="150" x2="320" y2="186" stroke="#444441" stroke-width="1"/>
+      <line x1="470" y1="150" x2="520" y2="186" stroke="#444441" stroke-width="1"/>
+      <line x1="540" y1="150" x2="720" y2="186" stroke="#444441" stroke-width="1"/>
+
+      <!-- sw1 -->
+      <g class="c-amber">
+        <rect x="56" y="186" width="756" height="44" rx="6"/>
+        <text class="th" x="434" y="208" text-anchor="middle" dominant-baseline="central" style="fill:#FAC775">WAN Virtual Bridge — sw1</text>
+      </g>
+
+      <!-- Lines sw1 to srx -->
+      <line x1="120" y1="230" x2="120" y2="296" stroke="#444441" stroke-width="1"/>
+      <line x1="320" y1="230" x2="320" y2="296" stroke="#444441" stroke-width="1"/>
+      <line x1="520" y1="230" x2="520" y2="296" stroke="#444441" stroke-width="1"/>
+      <line x1="720" y1="230" x2="720" y2="296" stroke="#444441" stroke-width="1"/>
+
+      <!-- ge-0/0/0 labels close to srx tops -->
+      <text class="ts" x="120" y="292" text-anchor="middle">ge-0/0/0 · 10.0.0.2/30</text>
+      <text class="ts" x="320" y="292" text-anchor="middle">ge-0/0/0 · 10.0.1.2/30</text>
+      <text class="ts" x="520" y="292" text-anchor="middle">ge-0/0/0 · 10.0.2.2/30</text>
+      <text class="ts" x="720" y="292" text-anchor="middle">ge-0/0/0 · 10.0.3.2/30</text>
+
+      <!-- srx01 -->
+      <g class="node c-teal">
+        <rect x="56" y="298" width="128" height="72" rx="6"/>
+        <text class="th" x="120" y="318" text-anchor="middle" dominant-baseline="central" style="fill:#9FE1CB">srx01</text>
+        <text class="ts" x="120" y="336" text-anchor="middle" dominant-baseline="central">Junos 24.4R2.21</text>
+        <text class="ts" x="120" y="354" text-anchor="middle" dominant-baseline="central">fxp0: 172.27.1.50</text>
+      </g>
+
+      <!-- srx02 -->
+      <g class="node c-teal">
+        <rect x="256" y="298" width="128" height="72" rx="6"/>
+        <text class="th" x="320" y="318" text-anchor="middle" dominant-baseline="central" style="fill:#9FE1CB">srx02</text>
+        <text class="ts" x="320" y="336" text-anchor="middle" dominant-baseline="central">Junos 24.4R2.21</text>
+        <text class="ts" x="320" y="354" text-anchor="middle" dominant-baseline="central">fxp0: 172.27.1.51</text>
+      </g>
+
+      <!-- srx03 -->
+      <g class="node c-teal">
+        <rect x="456" y="298" width="128" height="72" rx="6"/>
+        <text class="th" x="520" y="318" text-anchor="middle" dominant-baseline="central" style="fill:#9FE1CB">srx03</text>
+        <text class="ts" x="520" y="336" text-anchor="middle" dominant-baseline="central">Junos 24.4R2.21</text>
+        <text class="ts" x="520" y="354" text-anchor="middle" dominant-baseline="central">fxp0: 172.27.1.52</text>
+      </g>
+
+      <!-- srx04 -->
+      <g class="node c-teal">
+        <rect x="656" y="298" width="128" height="72" rx="6"/>
+        <text class="th" x="720" y="318" text-anchor="middle" dominant-baseline="central" style="fill:#9FE1CB">srx04</text>
+        <text class="ts" x="720" y="336" text-anchor="middle" dominant-baseline="central">Junos 24.4R2.21</text>
+        <text class="ts" x="720" y="354" text-anchor="middle" dominant-baseline="central">fxp0: 172.27.1.54</text>
+      </g>
+
+      <!-- ge-0/0/1 labels close to srx bottoms -->
+      <text class="ts" x="120" y="386" text-anchor="middle">ge-0/0/1 · 192.168.1.1/24</text>
+      <text class="ts" x="320" y="386" text-anchor="middle">ge-0/0/1 · 192.168.2.1/24</text>
+      <text class="ts" x="520" y="386" text-anchor="middle">ge-0/0/1 · 192.168.3.1/24</text>
+      <text class="ts" x="720" y="386" text-anchor="middle">ge-0/0/1 · 192.168.4.1/24</text>
+
+      <!-- Lines SRX to LAN bridges -->
+      <line x1="120" y1="370" x2="120" y2="402" stroke="#444441" stroke-width="1"/>
+      <line x1="320" y1="370" x2="320" y2="402" stroke="#444441" stroke-width="1"/>
+      <line x1="520" y1="370" x2="520" y2="402" stroke="#444441" stroke-width="1"/>
+      <line x1="720" y1="370" x2="720" y2="402" stroke="#444441" stroke-width="1"/>
+
+      <!-- sw2 single LAN bridge -->
+      <g class="c-green">
+        <rect x="56" y="402" width="756" height="44" rx="6"/>
+        <text class="th" x="434" y="424" text-anchor="middle" dominant-baseline="central" style="fill:#C0DD97">LAN Virtual Bridge — sw2</text>
+      </g>
+
+      <!-- Lines LAN to ubuntu -->
+      <line x1="120" y1="446" x2="120" y2="474" stroke="#444441" stroke-width="1"/>
+      <line x1="320" y1="446" x2="320" y2="474" stroke="#444441" stroke-width="1"/>
+      <line x1="520" y1="446" x2="520" y2="474" stroke="#444441" stroke-width="1"/>
+      <line x1="720" y1="446" x2="720" y2="474" stroke="#444441" stroke-width="1"/>
+
+      <!-- ubuntu1 -->
+      <g class="node c-purple">
+        <rect x="56" y="474" width="128" height="60" rx="6"/>
+        <text class="th" x="120" y="494" text-anchor="middle" dominant-baseline="central" style="fill:#CECBF6">ubuntu1</text>
+        <text class="ts" x="120" y="512" text-anchor="middle" dominant-baseline="central">192.168.1.10/24</text>
+        <text class="ts" x="120" y="528" text-anchor="middle" dominant-baseline="central">GW: 192.168.1.1</text>
+      </g>
+
+      <!-- ubuntu2 -->
+      <g class="node c-purple">
+        <rect x="256" y="474" width="128" height="60" rx="6"/>
+        <text class="th" x="320" y="494" text-anchor="middle" dominant-baseline="central" style="fill:#CECBF6">ubuntu2</text>
+        <text class="ts" x="320" y="512" text-anchor="middle" dominant-baseline="central">192.168.2.10/24</text>
+        <text class="ts" x="320" y="528" text-anchor="middle" dominant-baseline="central">GW: 192.168.2.1</text>
+      </g>
+
+      <!-- ubuntu3 -->
+      <g class="node c-purple">
+        <rect x="456" y="474" width="128" height="60" rx="6"/>
+        <text class="th" x="520" y="494" text-anchor="middle" dominant-baseline="central" style="fill:#CECBF6">ubuntu3</text>
+        <text class="ts" x="520" y="512" text-anchor="middle" dominant-baseline="central">192.168.3.10/24</text>
+        <text class="ts" x="520" y="528" text-anchor="middle" dominant-baseline="central">GW: 192.168.3.1</text>
+      </g>
+
+      <!-- ubuntu4 -->
+      <g class="node c-purple">
+        <rect x="656" y="474" width="128" height="60" rx="6"/>
+        <text class="th" x="720" y="494" text-anchor="middle" dominant-baseline="central" style="fill:#CECBF6">ubuntu4</text>
+        <text class="ts" x="720" y="512" text-anchor="middle" dominant-baseline="central">192.168.4.10/24</text>
+        <text class="ts" x="720" y="528" text-anchor="middle" dominant-baseline="central">GW: 192.168.4.1</text>
+      </g>
+
+      <!-- Legend -->
+      <rect x="56" y="562" width="10" height="10" rx="2" style="fill:#1a1a18;stroke:#5F5E5A;stroke-width:0.5"/>
+      <text class="ts" x="72" y="568" dominant-baseline="central">Internet</text>
+      <rect x="160" y="562" width="10" height="10" rx="2" style="fill:#2a1008;stroke:#993C1D;stroke-width:0.5"/>
+      <text class="ts" x="176" y="568" dominant-baseline="central">Cisco router</text>
+      <rect x="284" y="562" width="10" height="10" rx="2" style="fill:#082820;stroke:#1D9E75;stroke-width:0.5"/>
+      <text class="ts" x="300" y="568" dominant-baseline="central">SRX firewall</text>
+      <rect x="408" y="562" width="10" height="10" rx="2" style="fill:#15102a;stroke:#534AB7;stroke-width:0.5"/>
+      <text class="ts" x="424" y="568" dominant-baseline="central">Ubuntu VM</text>
+      <rect x="520" y="562" width="10" height="10" rx="2" style="fill:#2a2210;stroke:#ba7517;stroke-width:0.5"/>
+      <text class="ts" x="536" y="568" dominant-baseline="central">WAN / transit</text>
+      <rect x="648" y="562" width="10" height="10" rx="2" style="fill:#0e1f08;stroke:#3B6D11;stroke-width:0.5"/>
+      <text class="ts" x="664" y="568" dominant-baseline="central">LAN bridge</text>
+    </svg>
+  </div>
+</div>
+
+
+
+<script>
+  function s2switchTabGroup(group, name) {
+    const prefix = 's2-' + group + '-tab-';
+    document.querySelectorAll('[id^="' + prefix + '"]').forEach(p => p.classList.remove('active'));
+    document.getElementById(prefix + name).classList.add('active');
+    event.target.closest('.s2-cli-section').querySelectorAll('.s2-cli-tab').forEach(t => {
+      const label = t.textContent.trim().toLowerCase().replace('srx0', 'srx');
+      t.classList.toggle('active', label === name);
+    });
+  }
+  function s2switchTab(name) {
+    document.querySelectorAll('.s2-cli-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.s2-cli-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('s2-tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+  function s2copyCode(id, btn) {
+    const pre = document.getElementById(id);
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+</script>
+
+<footer>SRX Homelab</footer>
+
+<script>
+  function showPage(id, tab) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    tab.classList.add('active');
+  }
+</script>
+
+
+<script>
+  function s3switchTab(name) {
+    document.querySelectorAll('[id^="s3-tab-"]').forEach(p => p.classList.remove('active'));
+    document.getElementById('s3-tab-' + name).classList.add('active');
+    event.target.closest('.s2-cli-section').querySelectorAll('.s2-cli-tab').forEach(t => {
+      t.classList.toggle('active', t.textContent.trim().toLowerCase().replace('srx0','srx') === name);
+    });
+  }
+  function s3switchTabGroup(group, name) {
+    const prefix = 's3-' + group + '-tab-';
+    document.querySelectorAll('[id^="' + prefix + '"]').forEach(p => p.classList.remove('active'));
+    document.getElementById(prefix + name).classList.add('active');
+    event.target.closest('.s2-cli-section').querySelectorAll('.s2-cli-tab').forEach(t => {
+      t.classList.toggle('active', t.textContent.trim().toLowerCase().replace('srx0','srx') === name);
+    });
+  }
+</script>
+
+
+<script>
+  function s4switchTab(name) {
+    document.querySelectorAll('[id^="s4-tab-"]').forEach(p => p.classList.remove('active'));
+    document.getElementById('s4-tab-' + name).classList.add('active');
+    event.target.closest('.s2-cli-section').querySelectorAll('.s2-cli-tab').forEach(t => {
+      t.classList.toggle('active', t.textContent.trim().toLowerCase().replace('srx0','srx') === name);
+    });
+  }
+  function s4switchTabGroup(group, name) {
+    const prefix = 's4-' + group + '-tab-';
+    document.querySelectorAll('[id^="' + prefix + '"]').forEach(p => p.classList.remove('active'));
+    document.getElementById(prefix + name).classList.add('active');
+    event.target.closest('.s2-cli-section').querySelectorAll('.s2-cli-tab').forEach(t => {
+      t.classList.toggle('active', t.textContent.trim().toLowerCase().replace('srx0','srx') === name);
+    });
+  }
+</script>
+
+
+<script>
+  // ── Device selector tabs ─────────────────────────────────────
+  function cgDevTab(name, btn) {
+    document.querySelectorAll('.cg-dev-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.cg-dev-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('cg-panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ── Default values ──────────────────────────────────────────
+
+</body>
+</html>
