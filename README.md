@@ -31,7 +31,7 @@ All devices are cloned from golden images and fully configured via Claude Code u
 ```
 
 Each SRX has:
-- `fxp0` — management (172.27.1.50–53)
+- `fxp0` — management (172.27.1.50–52 for srx01–03, 172.27.1.54 for srx04; csr1 uses .53)
 - `ge-0/0/0` — WAN P2P link to CSR1 (10.0.0–3.0/30)
 - `ge-0/0/1` — LAN segment (192.168.1–4.0/24)
 
@@ -132,7 +132,7 @@ SSH keys (`id_ed25519`, `id_rsa`, `*.pem`, `*.key`) are explicitly excluded from
 
 | Item | In git? |
 |---|---|
-| Junos configs (`configurations/*.conf`) | Yes — no credentials in these files |
+| Junos configs (`configurations/*.conf`) | Yes — no passwords or private keys. They do carry the author's SSH **public** key: replace it with yours (SETUP.md, 10c) |
 | Playbook (`playbook.md`) | Yes — references `.env` by path, never by value |
 | `.env` files | No — excluded by `.gitignore` |
 | `devices.json` | No — excluded by `.gitignore` |
@@ -145,8 +145,10 @@ SSH keys (`id_ed25519`, `id_rsa`, `*.pem`, `*.key`) are explicitly excluded from
 ## File Layout
 
 ```
-labs/golden-lab-deployment/
+srx-lab-base-deployment-public/
 ├── README.md               # This file
+├── SETUP.md                # What to install and change before the first run
+├── srx lab design.html     # Lab design page
 ├── playbook.md             # Full step-by-step instructions for Claude
 └── configurations/
     ├── srx01.conf          # Per-device Junos set-format config
